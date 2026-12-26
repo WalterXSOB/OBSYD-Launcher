@@ -1,0 +1,715 @@
+<Window x:Class="MiLauncher.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:gif="http://wpfanimatedgif.codeplex.com"
+        xmlns:local="clr-namespace:MiLauncher"
+        Title="OBSYD Launcher" Icon="Assets/logo.ico" Width="1280" Height="820" MinWidth="1020" MinHeight="660"
+        Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
+        WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14">
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.4"/>
+                    <DoubleAnimation Storyboard.TargetName="LogoGlow" Storyboard.TargetProperty="BlurRadius"
+                                     From="6" To="26" Duration="0:0:2.2" AutoReverse="True" RepeatBehavior="Forever"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Window.Resources>
+        <Style x:Key="NavBtn" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="10,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Padding="16,12" Background="Transparent" CornerRadius="10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="bar" Width="3" CornerRadius="2" Background="Transparent" Margin="-8,-4,0,-4"/>
+                                <ContentPresenter Grid.Column="1" Margin="6,0,0,0"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource Surface2Brush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentDimBrush}"/>
+                                <Setter TargetName="bar" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+
+        <Style x:Key="H1" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
+
+        <Style x:Key="Muted" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <Style x:Key="Badge" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource ChipBrush}"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="8,2"/>
+        </Style>
+
+        <!-- Icono de perfil (estilo Prism) -->
+        <DataTemplate x:Key="TileTemplate">
+            <Border x:Name="tile" Width="124" Margin="0,0,10,12" Padding="4,6,4,4" CornerRadius="10"
+                    Background="Transparent" Cursor="Hand" MouseLeftButtonDown="Tile_Down" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="tScale"/>
+                        <TranslateTransform x:Name="tMove"/>
+                    </TransformGroup>
+                </Border.RenderTransform>
+                <Border.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.35"/>
+                                <DoubleAnimation Storyboard.TargetName="tMove" Storyboard.TargetProperty="Y" From="16" To="0" Duration="0:0:0.35">
+                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                </DoubleAnimation>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Border.Triggers>
+                <StackPanel>
+                    <Border Width="72" Height="72" CornerRadius="14" Background="{Binding Accent}" HorizontalAlignment="Center">
+                        <Grid>
+                            <TextBlock Text="{Binding Icon}" Visibility="{Binding EmojiVis}" FontSize="38" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <local:CropImage Source="{Binding Image}" Zoom="{Binding CropZoom}" OffsetX="{Binding CropX}" OffsetY="{Binding CropY}" Radius="14" Visibility="{Binding ImageVis}" Width="72" Height="72"/>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="lbl" Margin="0,8,0,0" Padding="4,4" CornerRadius="4" Background="{DynamicResource Surface2Brush}">
+                        <TextBlock x:Name="lblText" Text="{Binding Name}" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                    </Border>
+                    <TextBlock Text="{Binding LoaderText}" Foreground="{DynamicResource MutedBrush}" FontSize="12"
+                               HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Selected}" Value="True">
+                    <Setter TargetName="lbl" Property="Background" Value="{DynamicResource AccentDeepBrush}"/>
+                    <Setter TargetName="lblText" Property="Foreground" Value="White"/>
+                    <Setter TargetName="tile" Property="Background" Value="{DynamicResource AccentDimBrush}"/>
+                </DataTrigger>
+                <Trigger SourceName="tile" Property="IsMouseOver" Value="True">
+                    <Setter TargetName="tile" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="tScale" Storyboard.TargetProperty="ScaleX" To="1.07" Duration="0:0:0.140"/><DoubleAnimation Storyboard.TargetName="tScale" Storyboard.TargetProperty="ScaleY" To="1.07" Duration="0:0:0.140"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="tScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.140"/><DoubleAnimation Storyboard.TargetName="tScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.140"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                </Trigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="GroupTemplate">
+            <Expander IsExpanded="True" Foreground="{DynamicResource MutedBrush}" FontWeight="Bold" Margin="0,0,0,10"
+                      Header="{Binding Name}">
+                <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource TileTemplate}" Margin="0,10,0,0">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+            </Expander>
+        </DataTemplate>
+
+        <!-- Tarjeta de mod -->
+        <DataTemplate x:Key="HitTemplate">
+            <Border x:Name="card" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="14">
+                <Border.Triggers>
+                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.3"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </EventTrigger>
+                </Border.Triggers>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="56" Height="56" CornerRadius="10" Background="{DynamicResource Surface2Brush}"
+                            VerticalAlignment="Top" HorizontalAlignment="Left" ClipToBounds="True">
+                        <Image Source="{Binding IconUrl, IsAsync=True}" Stretch="UniformToFill"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="4,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+                            <TextBlock Text="{Binding AuthorText}" Foreground="{DynamicResource MutedBrush}" Margin="8,2,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource SoftTextBrush}" TextWrapping="Wrap"
+                                   MaxHeight="38" TextTrimming="CharacterEllipsis" Margin="0,3,0,6"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding DownloadsText}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5"/>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Margin="6,0,0,0" Background="{DynamicResource Chip2Brush}">
+                                <TextBlock Text="{Binding SourceLabel}" Foreground="{DynamicResource TintBrush}" FontSize="11.5"/>
+                            </Border>
+                            <TextBlock Text="{Binding Categories}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5"
+                                       Margin="10,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Content="⬇  Instalar" Style="{StaticResource Primary}" Padding="16,9"
+                            VerticalAlignment="Center" Click="HitInstall_Click"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter TargetName="card" Property="BorderBrush" Value="{DynamicResource AccentDeepBrush}"/>
+                    <Setter TargetName="card" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Tarjeta de servidor -->
+        <DataTemplate x:Key="ServerTemplate">
+            <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="52"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="42" Height="42" CornerRadius="10" Background="{DynamicResource HeroGradient}" HorizontalAlignment="Left">
+                        <TextBlock Text="🌍" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding Address}" Foreground="{DynamicResource MutedBrush}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+                            <Border Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding McInfo}" Foreground="{DynamicResource AccentBrush}" FontSize="11.5"/>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Margin="6,0,0,0" Background="{DynamicResource Chip2Brush}">
+                                <TextBlock Text="{Binding LoaderInfo}" Foreground="{DynamicResource TintBrush}" FontSize="11.5"/>
+                            </Border>
+                            <TextBlock Text="{Binding ModsInfo}" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" Margin="10,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Grid.Column="2" Style="{StaticResource Badge}" Background="{DynamicResource Chip2Brush}" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource TintBrush}" FontWeight="SemiBold"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Mod local instalado -->
+        <DataTemplate x:Key="LocalModTemplate">
+            <Border Background="{DynamicResource Surface2Brush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="1" CornerRadius="9" Padding="12,8">
+                <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrush}" FontSize="13.5"/>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="230"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra lateral -->
+        <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="OBSYD Launcher · Modrinth + CurseForge" Foreground="{DynamicResource FaintBrush}"
+                           FontSize="11" Margin="22,0,0,16"/>
+                <StackPanel DockPanel.Dock="Bottom" Margin="14,0,14,10">
+                    <Button x:Name="BtnDiscord" Content="💬  Discord / opiniones" Click="BtnDiscord_Click" Margin="0,0,0,6" Visibility="Collapsed" HorizontalContentAlignment="Left" Padding="14,9"/>
+                    <Button x:Name="BtnDonate" Content="❤  Apoyar el proyecto" Style="{StaticResource Primary}" Click="BtnDonate_Click" Margin="0,0,0,10" Visibility="Collapsed" HorizontalContentAlignment="Left" Padding="14,9"/>
+                </StackPanel>
+                <StackPanel>
+                    <StackPanel Margin="22,26,0,24">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Source="Assets/logo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Effect><DropShadowEffect x:Name="LogoGlow" Color="#B26BFF" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Image.Effect>
+                            </Image>
+                            <TextBlock FontSize="21" FontWeight="ExtraBold" VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource TextBrush}">
+                                <Run Text="OBSYD"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <TextBlock Text="LAUNCHER · mods · amigos" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="2,8,0,0"/>
+                    </StackPanel>
+                    <RadioButton x:Name="NavPlay" Style="{StaticResource NavBtn}" Content="▶    Perfiles" IsChecked="True" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavMods" Style="{StaticResource NavBtn}" Content="🧩    Mods y shaders" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavServers" Style="{StaticResource NavBtn}" Content="👥    Servidores" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavHost" Style="{StaticResource NavBtn}" Content="🖥    Mi servidor" GroupName="nav" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavBtn}" Content="⚙    Ajustes" GroupName="nav" Checked="Nav_Checked"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Image x:Name="ImgBackground" Grid.RowSpan="3" Stretch="UniformToFill" IsHitTestVisible="False"/>
+            <Border x:Name="BgOverlay" Grid.RowSpan="3" Background="{DynamicResource BgBrush}" Opacity="1" IsHitTestVisible="False"/>
+
+            <!-- Aviso de mods pendientes -->
+            <Border x:Name="Banner" Grid.Row="0" Background="#3A2E12" BorderBrush="#F5B73B" BorderThickness="0,0,0,1"
+                    Padding="24,11" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Ver servidores" Padding="12,5" Click="BannerGo_Click" Margin="12,0,0,0"/>
+                    <TextBlock x:Name="BannerText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#FFE2A0"/>
+                </DockPanel>
+            </Border>
+
+            <!-- ============ PERFILES (estilo Prism) ============ -->
+            <Grid x:Name="PagePlay" Grid.Row="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="270"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- barra superior -->
+                <Border Grid.ColumnSpan="2" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}"
+                        BorderThickness="0,0,0,1" Padding="20,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="140"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Content="＋  Nuevo perfil" Style="{StaticResource Primary}" Padding="16,7" Click="BtnNew_Click"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="📁 Carpeta" Margin="8,0,0,0" Click="BtnOpenRoot_Click"/>
+                            <Button Content="📥 Importar" Margin="8,0,0,0" Click="BtnImport_Click"/>
+                        </StackPanel>
+                        <TextBlock x:Name="TxtAccountInfo" Grid.Column="2" Style="{StaticResource Muted}" Margin="16,0,10,0"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                        <ComboBox x:Name="CmbAccount" Grid.Column="3" Width="230" SelectionChanged="CmbAccount_Changed">
+                            <ComboBoxItem Content="Microsoft (cuenta original)"/>
+                            <ComboBoxItem Content="Offline (sin cuenta premium)"/>
+                        </ComboBox>
+                        <TextBox x:Name="TxtOffline" Grid.Column="4" Margin="8,0,0,0" MaxLength="16" ToolTip="Nombre de usuario (3-16 letras, números o _)"/>
+                        <Button x:Name="BtnLogin" Grid.Column="5" Content="Iniciar sesión" Margin="8,0,0,0" Click="BtnLogin_Click"/>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="24,20,16,20">
+                        <Border CornerRadius="16" Background="{DynamicResource HeroGradient}" Padding="26,22" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock x:Name="TxtWelcome" FontSize="26" FontWeight="ExtraBold" Foreground="White"/>
+                                    <TextBlock x:Name="TxtWelcomeSub" Foreground="#E3D5FA" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <Button x:Name="BtnContinue" Grid.Column="1" Style="{StaticResource Primary}" FontSize="16"
+                                        Padding="28,13" VerticalAlignment="Center" Click="BtnContinue_Click"/>
+                            </Grid>
+                        </Border>
+                        <UniformGrid Columns="3" Margin="0,0,0,20">
+                            <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtStatProfiles" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="🎮  Perfiles" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0,0,12,0" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtStatMods" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="🧩  Mods instalados" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Margin="0" Padding="16,12">
+                                <StackPanel>
+                                    <TextBlock x:Name="TxtStatTime" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="⏱  Tiempo jugado" Style="{StaticResource Muted}"/>
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <ItemsControl x:Name="ListTiles" ItemTemplate="{StaticResource GroupTemplate}"/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border x:Name="SupportBar" Grid.Row="2" Margin="24,0,16,16" Padding="14,10" CornerRadius="12"
+                        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                        Visibility="Collapsed" Cursor="Hand" MouseLeftButtonUp="Sponsor_Click">
+                    <DockPanel>
+                        <Image x:Name="SponsorImg" DockPanel.Dock="Left" Height="56" MaxWidth="260" Margin="0,0,14,0" Stretch="Uniform" Visibility="Collapsed"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="SponsorLabel" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource FaintBrush}"/>
+                            <TextBlock x:Name="SponsorText" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- panel derecho: acciones del perfil seleccionado -->
+                <Border x:Name="SidePanel" Grid.Row="1" Grid.RowSpan="2" Grid.Column="1" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource LineBrush}" BorderThickness="1,0,0,0" Padding="20,24,12,16">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,0,8,0">
+                        <Border Width="110" Height="110" CornerRadius="22" x:Name="SideIconBox">
+                            <Grid>
+                                <TextBlock x:Name="SideIcon" FontSize="58" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <local:CropImage x:Name="SideImg" Radius="22" Width="110" Height="110" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="SideName" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="0,14,0,2"/>
+                        <TextBlock x:Name="SideSub" Style="{StaticResource Muted}" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,0,0,18"/>
+                        <Button x:Name="BtnSidePlay" Content="▶   Jugar" Style="{StaticResource Primary}" FontSize="16" Padding="0,11" Click="BtnPlay_Click" Margin="0,0,0,10"/>
+                        <Button Content="✏  Editar perfil" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnEdit_Click" Margin="0,0,0,6"/>
+                        <Button Content="🧩  Buscar mods" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnGoMods_Click" Margin="0,0,0,6"/>
+                        <Button Content="📁  Abrir carpeta" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnOpenInstance_Click" Margin="0,0,0,6"/>
+                        <Button Content="🖼  Cambiar imagen" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnIcon_Click" Margin="0,0,0,6"/>
+                        <Button Content="✂  Ajustar imagen" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnIconAdjust_Click" Margin="0,0,0,6"/>
+                        <Button Content="🏷  Cambiar grupo" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnGroup_Click" Margin="0,0,0,6"/>
+                        <Button Content="📄  Copiar perfil" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnCopy_Click" Margin="0,0,0,6"/>
+                        <Button Content="📦  Exportar (.obsyd)" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnExport_Click" Margin="0,0,0,6"/>
+                        <Button Content="🔗  Acceso directo" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnShortcut_Click" Margin="0,0,0,6"/>
+                        <Button Content="📜  Ver registro del juego" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnLog_Click" Margin="0,0,0,6"/>
+                        <Button Content="⛔  Cerrar el juego" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnKill_Click" Margin="0,0,0,6"/>
+                        <Button Content="🗑  Eliminar" HorizontalContentAlignment="Left" Padding="12,9" Click="BtnDeleteProfile_Click"/>
+                        <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,16,0,0"
+                                   Text="Clic para seleccionar · doble clic para jugar."/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <!-- ============ DETALLE DE PERFIL ============ -->
+            <ScrollViewer x:Name="PageProfile" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="34,24,34,28">
+                    <Button Content="←  Perfiles" HorizontalAlignment="Left" Click="BtnBack_Click" Margin="0,0,0,14"/>
+
+                    <Border CornerRadius="18" Background="{DynamicResource HeroGradient}" Padding="28,24" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid VerticalAlignment="Center" Margin="0,0,22,0">
+                                <TextBlock x:Name="TxtProfileIcon" FontSize="52" HorizontalAlignment="Center"/>
+                                <local:CropImage x:Name="ProfileImg" Radius="16" Width="84" Height="84" Visibility="Collapsed"/>
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtProfileName" FontSize="28" FontWeight="ExtraBold" Foreground="White"/>
+                                <TextBlock x:Name="TxtProfileSub" Foreground="#E3D5FA" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <Button x:Name="BtnPlay" Grid.Column="2" Content="▶   JUGAR" Style="{StaticResource Primary}"
+                                    FontSize="20" Padding="44,16" VerticalAlignment="Center" Click="BtnPlay_Click"/>
+                        </Grid>
+                    </Border>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="Imagen del perfil" FontSize="16" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="PNG, JPG o GIF (animado). Se recorta al centro para llenar el cuadro."/>
+                                <WrapPanel Margin="0,0,0,18">
+                                    <Button Content="🖼  Elegir imagen…" Click="BtnIcon_Click" Margin="0,0,8,0"/>
+                                    <Button Content="✂  Ajustar" Click="BtnIconAdjust_Click" Margin="0,0,8,0"/>
+                                    <Button Content="Quitar imagen" Click="BtnIconClear_Click"/>
+                                </WrapPanel>
+                                <TextBlock Text="Versión y loader" FontSize="16" FontWeight="Bold" Margin="0,0,0,14"/>
+                                <TextBlock Text="Versión de Minecraft" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="CmbEditMc" Margin="0,0,0,12" SelectionChanged="Edit_Changed"/>
+                                <TextBlock Text="Loader de mods" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="CmbEditLoader" Margin="0,0,0,12" SelectionChanged="Edit_Changed"/>
+                                <TextBlock Text="Versión del loader a instalar (Forge / Fabric / NeoForge)" Style="{StaticResource Label}"/>
+                                <ListBox x:Name="CmbEditLoaderVer" Height="240" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="TxtEditInfo" Style="{StaticResource Muted}" Margin="0,0,0,10"/>
+                                <Button Content="Aplicar cambios" Style="{StaticResource Primary}" Click="BtnApplyVersion_Click"/>
+                                <TextBlock Style="{StaticResource Muted}" Margin="0,12,0,0"
+                                           Text="Al cambiar de versión, los mods actuales se conservan pero pueden no funcionar. El loader nuevo se instala la próxima vez que pulses JUGAR."/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <Button DockPanel.Dock="Right" Content="🧩 Buscar mods" Click="BtnGoMods_Click"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Contenido del perfil" FontSize="16" FontWeight="Bold"/>
+                                        <TextBlock x:Name="TxtInstalledInfo" Style="{StaticResource Muted}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <ListBox x:Name="ListInstalled" ItemTemplate="{StaticResource LocalModTemplate}" MaxHeight="420"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="🗑 Quitar seleccionado" Click="BtnRemoveMod_Click" Margin="0,0,8,8"/>
+                                    <Button Content="📁 Abrir carpeta" Click="BtnOpenInstance_Click" Margin="0,0,8,8"/>
+                                    <Button Content="⬆ Buscar actualizaciones" Click="BtnUpdateMods_Click" Margin="0,0,8,8"/>
+                                    <Button Content="💾 Copia de seguridad" Click="BtnBackup_Click" Margin="0,0,8,8"/>
+                                    <Button Content="❌ Eliminar perfil" Click="BtnDeleteProfile_Click" Margin="0,0,8,8"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ============ MODS ============ -->
+            <Grid x:Name="PageMods" Grid.Row="1" Margin="34,28,34,20" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,16">
+                    <ComboBox x:Name="CmbModsProfile" DockPanel.Dock="Right" Width="260" SelectionChanged="CmbModsProfile_Changed"/>
+                    <TextBlock Text="Mods y shaders" FontSize="28" FontWeight="Bold"/>
+                </DockPanel>
+                <TextBlock x:Name="TxtModsInfo" Grid.Row="1" Style="{StaticResource Muted}" Margin="0,-6,0,14"/>
+
+                <Grid Grid.Row="2" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110"/>
+                        <ColumnDefinition Width="130"/>
+                        <ColumnDefinition Width="150"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ComboBox x:Name="CmbKind" SelectedIndex="0" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Mods"/>
+                        <ComboBoxItem Content="Shaders"/>
+                        <ComboBoxItem Content="Modpacks"/>
+                    </ComboBox>
+                    <ComboBox x:Name="CmbSource" Grid.Column="1" SelectedIndex="0" Margin="8,0,0,0" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Modrinth"/>
+                        <ComboBoxItem Content="CurseForge"/>
+                    </ComboBox>
+                    <ComboBox x:Name="CmbSort" Grid.Column="2" SelectedIndex="0" Margin="8,0,0,0" SelectionChanged="Filter_Changed">
+                        <ComboBoxItem Content="Más descargados"/>
+                        <ComboBoxItem Content="Más relevantes"/>
+                        <ComboBoxItem Content="Actualizados"/>
+                        <ComboBoxItem Content="Más nuevos"/>
+                    </ComboBox>
+                    <TextBox x:Name="TxtSearch" Grid.Column="3" Margin="8,0,0,0" KeyDown="TxtSearch_KeyDown"
+                             ToolTip="Escribe y pulsa Enter. Vacío = los más populares."/>
+                    <Button Grid.Column="4" Content="🔍  Buscar" Style="{StaticResource Primary}" Margin="8,0,0,0" Click="BtnSearch_Click"/>
+                </Grid>
+
+                <ListBox x:Name="ListHits" Grid.Row="3" ItemTemplate="{StaticResource HitTemplate}"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel"/>
+
+                <DockPanel Grid.Row="4" Margin="0,12,0,0">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="BtnFabricPack" Content="✨ Sodium + Iris + Fabric API" Click="BtnFabricPack_Click"/>
+                        <Button Content="📁 Carpeta del perfil" Margin="8,0,0,0" Click="BtnOpenInstance_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtResults" Style="{StaticResource Muted}" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Grid>
+
+            <!-- ============ SERVIDORES ============ -->
+            <Grid x:Name="PageServers" Grid.Row="1" Margin="34,28,34,20" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="Servidores de amigos" Style="{StaticResource H1}"/>
+                <TextBlock Grid.Row="1" Style="{StaticResource Muted}" Margin="0,-8,0,14"
+                           Text="Agrega el enlace que te pasó tu amigo (una sola vez). Cuando él instale mods nuevos, pulsa «Recargar mods»: el launcher te avisa de lo que falta y lo instala con la misma versión."/>
+
+                <ListBox x:Name="ListServers" Grid.Row="2" ItemTemplate="{StaticResource ServerTemplate}"/>
+
+                <StackPanel Grid.Row="3" Margin="0,12,0,0">
+                    <WrapPanel>
+                        <Button x:Name="BtnJoin" Content="▶  Entrar al servidor" Style="{StaticResource Primary}" Click="BtnJoin_Click" Margin="0,0,8,8"/>
+                        <Button x:Name="BtnReload" Content="🔄 Recargar mods" Click="BtnReload_Click" Margin="0,0,8,8"/>
+                        <Button Content="✏ IP:puerto" Click="BtnAddr_Click" Margin="0,0,8,8"/>
+                        <Button Content="＋ Agregar enlace" Click="BtnAddServer_Click" Margin="0,0,8,8"/>
+                        <Button Content="🗑 Quitar" Click="BtnRemoveServer_Click" Margin="0,0,8,8"/>
+                        <Button Content="📣 Compartir mi mundo (anfitrión)" Click="BtnPublish_Click" Margin="0,0,8,8"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="TxtHostStatus" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ============ MI SERVIDOR ============ -->
+            <Grid x:Name="PageHost" Grid.Row="1" Margin="34,28,34,20" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Mi servidor para amigos" Style="{StaticResource H1}"/>
+                <TextBlock Grid.Row="1" Style="{StaticResource Muted}" Margin="0,-8,0,14"
+                           Text="Crea un servidor con los mismos mods y versión de un perfil. Acepta jugadores con cuenta offline y premium, y el puerto es fijo. Tus amigos entran con tu IP de Radmin y el puerto. Si algún mod es solo de cliente (shaders, minimapas) y el servidor falla, quítalo del perfil."/>
+                <Border Grid.Row="2" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Perfil (versión y mods)" Style="{StaticResource Label}"/>
+                                <ComboBox x:Name="CmbHostProfile"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Puerto" Style="{StaticResource Label}"/>
+                                <TextBox x:Name="TxtHostPort" Text="25565"/>
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel>
+                            <Button x:Name="BtnHostStart" Content="▶  Iniciar servidor" Style="{StaticResource Primary}" Click="BtnHostStart_Click" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnHostStop" Content="■  Detener" Click="BtnHostStop_Click" Margin="0,0,8,0" IsEnabled="False"/>
+                            <Button Content="📁 Carpeta del servidor" Click="BtnHostFolder_Click" Margin="0,0,8,0"/>
+                            <Button Content="📣 Compartir enlace de mods" Click="BtnHostShare_Click"/>
+                        </WrapPanel>
+                        <TextBlock x:Name="TxtServerState" Style="{StaticResource Muted}" Margin="0,12,0,0" Text="Servidor detenido."/>
+                    </StackPanel>
+                </Border>
+                <TextBox x:Name="TxtServerLog" Grid.Row="3" IsReadOnly="True" FontFamily="Consolas" FontSize="12"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" TextWrapping="NoWrap" Padding="10"/>
+                <DockPanel Grid.Row="4" Margin="0,10,0,0">
+                    <Button DockPanel.Dock="Right" x:Name="BtnServerSend" Content="Enviar" Margin="8,0,0,0" Click="BtnServerSend_Click"/>
+                    <TextBox x:Name="TxtServerCmd" KeyDown="TxtServerCmd_KeyDown" ToolTip="Comando del servidor (ej. op TuNombre, list, say hola)"/>
+                </DockPanel>
+            </Grid>
+
+            <!-- ============ AJUSTES ============ -->
+            <ScrollViewer x:Name="PageSettings" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                <StackPanel Margin="34,28" MaxWidth="820" HorizontalAlignment="Left">
+                    <TextBlock Text="Ajustes" Style="{StaticResource H1}"/>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Memoria RAM (MB)" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="TxtRam" Margin="0,0,0,14"/>
+                            <TextBlock Text="Ruta de Java (opcional, vacío = automático)" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="TxtJava" Margin="0,0,0,14"/>
+                            <TextBlock Text="API key de CurseForge (opcional)" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="TxtCfKey" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Se obtiene gratis en console.curseforge.com. Sin ella solo funciona Modrinth."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Puerto para compartir mods (anfitrión)" Style="{StaticResource Label}"/>
+                            <TextBox x:Name="TxtSyncPort" Margin="0,0,0,6"/>
+                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                       Text="Tus amigos se conectan a tu IP y este puerto (por defecto 25580) para recibir tu lista de mods. Con Radmin o en la misma red solo hay que aceptar el aviso del firewall de Windows. Para amigos por internet sin VPN, abre este puerto TCP en tu router."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Fondo personalizado" Style="{StaticResource Label}"/>
+                            <TextBlock Style="{StaticResource Muted}" Margin="0,0,0,10" Text="Elige una imagen PNG, JPG o GIF para el fondo del launcher. Se adapta al tamaño de la ventana."/>
+                            <WrapPanel Margin="0,0,0,12">
+                                <Button Content="🖼  Elegir fondo…" Click="BtnBgPick_Click" Margin="0,0,8,0"/>
+                                <Button Content="Quitar fondo" Click="BtnBgClear_Click"/>
+                            </WrapPanel>
+                            <TextBlock Text="Oscurecer el fondo (más a la derecha = más oscuro y legible)" Style="{StaticResource Label}"/>
+                            <Slider x:Name="SldDim" Minimum="0.4" Maximum="1" Value="0.8" Width="320" HorizontalAlignment="Left" ValueChanged="SldDim_Changed"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Acerca de OBSYD Launcher" Style="{StaticResource Label}"/>
+                            <TextBlock x:Name="TxtAbout" Style="{StaticResource Muted}"/>
+                            <Button Content="🔄  Buscar actualizaciones" Click="BtnCheckUpdate_Click" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Tema de color" Style="{StaticResource Label}"/>
+                            <ComboBox x:Name="CmbTheme" Margin="0,0,0,6" SelectionChanged="CmbTheme_Changed"/>
+                            <TextBlock Style="{StaticResource Muted}" Text="Se aplica al instante: End (morado), Nether (rojo), Bosque (verde), Océano (azul) o Claro."/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="ChkAutoBackup" Content="Hacer copia de seguridad de mis mundos antes de jugar (se guardan las últimas 5)"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Guardar" Style="{StaticResource Primary}" Padding="26,9" Click="BtnSaveSettings_Click"/>
+                        <Button Content="📁 Abrir carpeta del launcher" Margin="8,0,0,0" Click="BtnOpenRoot_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Barra de estado -->
+            <Border Grid.Row="2" Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource LineBrush}"
+                    BorderThickness="0,1,0,0" Padding="34,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="260"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtStatus" Text="Listo" Style="{StaticResource Muted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="TxtPlaytime" Grid.Column="1" Style="{StaticResource Muted}" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                    <ProgressBar x:Name="Progress" Grid.Column="2" Minimum="0" Maximum="100" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

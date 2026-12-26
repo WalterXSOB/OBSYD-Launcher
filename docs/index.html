@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OBSYD Launcher</title>
+<meta name="description" content="Launcher de Minecraft gratuito y de código abierto con mods, shaders y sincronización con amigos.">
+<link rel="icon" href="logo.png">
+<style>
+:root{--bg:#0c0814;--card:#16102a;--line:#2b2050;--text:#f1eaff;--muted:#b5aacf;--acc:#9d5cff;--acc2:#6d28d9}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;
+background-image:radial-gradient(900px 500px at 50% -10%,#3b1d7a55,transparent)}
+.w{max-width:1000px;margin:auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+nav b{font-size:20px;letter-spacing:2px;display:flex;align-items:center;gap:10px}nav img{width:34px}
+nav a{color:var(--muted);text-decoration:none;margin-left:20px}nav a:hover{color:#fff}
+.hero{text-align:center;padding:60px 0 50px}
+.hero img{width:130px;filter:drop-shadow(0 0 28px #9d5cffaa);animation:f 4s ease-in-out infinite}
+@keyframes f{50%{transform:translateY(-10px);filter:drop-shadow(0 0 44px #b26bff)}}
+h1{font-size:clamp(34px,7vw,60px);margin:18px 0 8px;letter-spacing:3px}
+.hero p{color:var(--muted);font-size:18px;max-width:600px;margin:0 auto 28px}
+.btn{display:inline-block;padding:15px 34px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;color:#fff;
+background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 30px #7c3aed55;transition:.2s}
+.btn:hover{transform:translateY(-2px) scale(1.03)}
+.btn.s{background:transparent;border:1px solid var(--line);box-shadow:none;margin-left:10px}
+.small{color:var(--muted);font-size:13px;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:20px 0 40px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;transition:.2s}
+.c:hover{border-color:var(--acc);transform:translateY(-4px)}
+.c h3{margin:0 0 6px}.c p{margin:0;color:var(--muted)}
+h2{text-align:center;font-size:30px}
+.sp{margin:10px 0 40px;border:1px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;text-align:center;color:var(--muted);font-size:14px}
+footer a{color:var(--acc)}
+</style></head><body><div class="w">
+<nav><b><img src="logo.png" alt="">OBSYD</b><div><a href="#f">Funciones</a><a href="https://discord.gg/qN6kMZNKRA">Discord</a><a href="https://github.com/WalterXSOB/OBSYD-Launcher">GitHub</a></div></nav>
+<section class="hero">
+<img src="logo.png" alt="Logo OBSYD"><h1>OBSYD</h1>
+<p>El launcher de Minecraft gratis y de código abierto, con tema del End, mods y juego en grupo con tus amigos.</p>
+<a class="btn" href="https://github.com/WalterXSOB/OBSYD-Launcher/releases/latest/download/OBSYD-Launcher.exe">⬇ Descargar para Windows</a>
+<a class="btn s" href="https://ko-fi.com/obsyd">☕ Apoyar el proyecto</a>
+<div class="small">Windows 10/11 · 64 bits · No necesita instalar nada más</div>
+</section>
+<h2 id="f">Todo lo que incluye</h2>
+<div class="grid">
+<div class="c"><h3>🧩 Mods, shaders y modpacks</h3><p>Busca e instala desde Modrinth y CurseForge con un clic.</p></div>
+<div class="c"><h3>⚒ Forge, NeoForge y Fabric</h3><p>Elige versión de Minecraft y de loader para cada perfil.</p></div>
+<div class="c"><h3>👥 Juega con amigos</h3><p>Sincroniza los mods con tus amigos por Radmin VPN o LAN, sin configurar nada más.</p></div>
+<div class="c"><h3>🖥 Servidor propio</h3><p>Crea un servidor dedicado con tus mods desde el launcher.</p></div>
+<div class="c"><h3>🎨 Personalizable</h3><p>5 temas, fondo propio, imagen para cada perfil con zoom y posición.</p></div>
+<div class="c"><h3>🔄 Se actualiza solo</h3><p>Avisa de nuevas versiones y las instala con verificación de integridad.</p></div>
+</div>
+<div class="sp" id="sponsor">Espacio para patrocinadores · <a style="color:var(--acc)" href="https://discord.gg/qN6kMZNKRA">contáctanos en Discord</a></div>
+<footer>
+<p>Código abierto bajo GPL-3.0 · <a href="https://github.com/WalterXSOB/OBSYD-Launcher">Ver el código</a> · <a href="https://discord.gg/qN6kMZNKRA">Discord</a> · <a href="https://ko-fi.com/obsyd">Donar</a></p>
+<p>OBSYD Launcher no es un producto oficial de Minecraft ni está afiliado a Mojang o Microsoft. El modo offline solo funciona en mundos propios y servidores con online-mode=false.</p>
+</footer></div></body></html>
